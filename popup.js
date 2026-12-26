@@ -177,7 +177,20 @@ eqInputs.forEach(input => input.addEventListener("input", () => {
 }));
 
 $("powerButton").addEventListener("click", () => setEnabled(!audioEnabled));
-$("muteButton").addEventListener("click", () => { config.muted = !config.muted; draw(); persist(); });
+$("muteButton").addEventListener("click", async () => {
+  config.muted = !config.muted;
+  if (config.muted && !audioEnabled) {
+    draw();
+    await setEnabled(true);
+    if (!audioEnabled) {
+      config.muted = false;
+      draw();
+    }
+    return;
+  }
+  draw();
+  persist();
+});
 $("resetVolume").addEventListener("click", () => { config.volume = 100; config.muted = false; config.preset = "Custom"; draw(); persist(); });
 $("resetEq").addEventListener("click", () => { config.eq = [0, 0, 0, 0, 0]; config.bass = 0; config.treble = 0; config.preset = "Custom"; draw(); persist(); });
 $("compressorSwitch").addEventListener("click", () => { config.compressor = !config.compressor; config.preset = "Custom"; draw(); persist(); });
