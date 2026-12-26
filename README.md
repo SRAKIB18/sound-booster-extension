@@ -2,6 +2,8 @@
 
 A Chrome Manifest V3 extension for boosting and shaping audio in the current tab.
 
+The supplied light and dark logos are used in the popup, with the waveform mark used as the extension icon.
+
 ## Install locally
 
 1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
