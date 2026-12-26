@@ -13,6 +13,7 @@ let config = { ...defaults };
 let customPreset = null;
 let audioEnabled = false;
 let saveTimer;
+let settingsDirty = false;
 
 const $ = id => document.getElementById(id);
 const volume = $("volume");
@@ -70,10 +71,21 @@ function toast(text) {
 }
 
 function persist() {
+  settingsDirty = true;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => message({ type: "SAVE_SITE_CONFIG", host, config: { ...config } }).catch(() => {}), 120);
+  saveTimer = setTimeout(() => {
+    settingsDirty = false;
+    message({ type: "SAVE_SITE_CONFIG", host, config: { ...config } }).catch(() => {});
+  }, 120);
   message({ type: "UPDATE_AUDIO", tabId, config: { ...config } }).catch(() => {});
 }
+
+window.addEventListener("pagehide", () => {
+  clearTimeout(saveTimer);
+  if (!settingsDirty) return;
+  settingsDirty = false;
+  message({ type: "SAVE_SITE_CONFIG", host, config: { ...config } }).catch(() => {});
+});
 
 async function setEnabled(enabled) {
   config.enabled = enabled;
@@ -135,10 +147,12 @@ async function init() {
     $("customPreset").textContent = customPreset.name || "My preset";
   }
   const state = await message({ type: "GET_AUDIO_STATE", tabId });
+  const shouldResume = Boolean(config.enabled);
   audioEnabled = Boolean(state?.active);
-  config.enabled = audioEnabled;
+  config.enabled = audioEnabled || shouldResume;
   draw();
   updateMeter(state?.level || 0);
+  if (shouldResume && !audioEnabled) await setEnabled(true);
   $("app").removeAttribute("inert");
   $("app").setAttribute("aria-busy", "false");
   document.body.classList.remove("loading");
@@ -217,6 +231,8 @@ $("themeButton").addEventListener("click", async () => {
 });
 $("resetAll").addEventListener("click", async () => {
   if (!confirm("Reset all Sound Booster settings and stop active tab audio?")) return;
+  clearTimeout(saveTimer);
+  settingsDirty = false;
   await message({ type: "RESET_ALL" });
   config = { ...defaults, eq: [...defaults.eq] };
   customPreset = null;

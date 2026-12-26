@@ -13,7 +13,7 @@ A Chrome Manifest V3 extension for boosting and shaping audio in the current tab
 - Tab audio gain from 100% to 600%, mute, reset, and a peak limiter.
 - Five-band EQ, bass and treble controls, stereo width, and mono output.
 - Dynamic compression and Movie, Music, Voice, Gaming, Headphone, and Podcast presets.
-- One saved custom preset, live audio meter, dark and light themes, and settings saved per website.
+- One saved custom preset, live audio meter, dark and light themes, and settings saved per website. If the booster was enabled for a site, opening the popup on that site resumes it.
 - Shortcuts: `Alt+Shift+B` toggles the booster; `Alt+Shift+Up` and `Alt+Shift+Down` change gain. Chrome lets you change these in `chrome://extensions/shortcuts`.
 
 Audio is captured and processed in an extension offscreen document so it keeps working after the popup closes. Chrome blocks extensions from capturing protected pages and some browser-internal pages.
