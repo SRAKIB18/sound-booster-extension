@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sound Booster</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="brand-copy"><div class="brand-name">sound<span>boost</span></div><div class="brand-subtitle">TAB AUDIO STUDIO</div></div>
+        <button class="icon-button theme-button" id="themeButton" title="Switch theme" aria-label="Switch theme">☼</button>
+        <div class="status-pill" id="statusPill"><i></i><span id="statusText">OFF</span></div>
+      </header>
+
+      <section class="site-card">
+        <div class="site-icon" aria-hidden="true">◉</div>
+        <div class="site-copy"><span class="eyebrow">CURRENT TAB</span><strong id="siteName">Loading tab…</strong></div>
+        <span class="site-saved"><i></i> SITE SAVED</span>
+      </section>
+
+      <section class="hero-card">
+        <div class="hero-top"><span class="eyebrow">OUTPUT LEVEL</span><span class="limit-tag">LIMITER ON</span></div>
+        <div class="volume-display">
+          <div class="volume-ring" id="volumeRing"><div class="ring-core"><strong id="volumeNumber">100</strong><span>%</span></div></div>
+          <div class="meter-wrap"><div class="meter-label"><span>LIVE AUDIO</span><span id="meterPercent">0%</span></div><div class="meter-track" id="meterTrack" aria-label="Live audio level"><span></span></div><div class="meter-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="slider-line volume-line"><label for="volume">BOOST</label><input id="volume" type="range" min="100" max="600" step="10" value="100"><span class="range-edge">600%</span></div>
+        <div class="hero-actions"><button class="secondary-button" id="muteButton"><span id="muteIcon">◖</span><span id="muteLabel">Mute</span></button><button class="secondary-button reset-volume" id="resetVolume"><span class="reset-icon">↻</span> Reset 100%</button></div>
+      </section>
+
+      <button class="power-button" id="powerButton"><span class="power-icon">⏻</span><span id="powerLabel">Enable booster</span><span class="power-arrow">↗</span></button>
+
+      <section class="panel preset-panel">
+        <div class="section-heading"><div><span class="eyebrow">ONE TAP SOUND</span><h2>Presets</h2></div><button class="save-preset" id="savePreset">＋ Save custom</button></div>
+        <div class="preset-grid" id="presetGrid">
+          <button class="preset-chip" data-preset="Movie"><span>▰</span>Movie</button>
+          <button class="preset-chip" data-preset="Music"><span>♫</span>Music</button>
+          <button class="preset-chip" data-preset="Voice"><span>◉</span>Voice</button>
+          <button class="preset-chip" data-preset="Gaming"><span>⌘</span>Gaming</button>
+          <button class="preset-chip" data-preset="Headphone"><span>◖</span>Headphone</button>
+          <button class="preset-chip" data-preset="Podcast"><span>◌</span>Podcast</button>
+        </div>
+        <div class="custom-row" id="customRow" hidden><span class="custom-label">SAVED CUSTOM</span><button class="custom-preset" id="customPreset">My preset</button></div>
+      </section>
+
+      <section class="panel eq-panel">
+        <div class="section-heading eq-heading"><div><span class="eyebrow">SHAPE YOUR SOUND</span><h2>Equalizer <span class="band-badge">5 BAND</span></h2></div><button class="text-reset" id="resetEq">Reset EQ</button></div>
+        <div class="eq-controls" id="eqControls">
+          <label class="eq-band"><span class="eq-value" data-value="0">0</span><input type="range" min="-12" max="12" value="0" data-band="0" aria-label="60 hertz equalizer"><span class="eq-freq">60</span><span class="eq-name">SUB</span></label>
+          <label class="eq-band"><span class="eq-value" data-value="1">0</span><input type="range" min="-12" max="12" value="0" data-band="1" aria-label="250 hertz equalizer"><span class="eq-freq">250</span><span class="eq-name">LOW</span></label>
+          <label class="eq-band"><span class="eq-value" data-value="2">0</span><input type="range" min="-12" max="12" value="0" data-band="2" aria-label="1 kilohertz equalizer"><span class="eq-freq">1k</span><span class="eq-name">MID</span></label>
+          <label class="eq-band"><span class="eq-value" data-value="3">0</span><input type="range" min="-12" max="12" value="0" data-band="3" aria-label="4 kilohertz equalizer"><span class="eq-freq">4k</span><span class="eq-name">PRES</span></label>
+          <label class="eq-band"><span class="eq-value" data-value="4">0</span><input type="range" min="-12" max="12" value="0" data-band="4" aria-label="12 kilohertz equalizer"><span class="eq-freq">12k</span><span class="eq-name">AIR</span></label>
+        </div>
+      </section>
+
+      <section class="panel tone-panel">
+        <div class="tone-control"><div class="tone-title"><span class="tone-icon bass-icon">▰</span><span>Bass boost</span><strong id="bassValue">0 dB</strong></div><input id="bass" type="range" min="-12" max="12" value="0" aria-label="Bass boost"></div>
+        <div class="tone-divider"></div>
+        <div class="tone-control"><div class="tone-title"><span class="tone-icon treble-icon">✳</span><span>Treble clarity</span><strong id="trebleValue">0 dB</strong></div><input id="treble" type="range" min="-12" max="12" value="0" aria-label="Treble clarity"></div>
+      </section>
+
+      <section class="panel tools-panel">
+        <div class="tool-item"><div class="tool-icon">◉</div><div class="tool-copy"><strong>Dynamic compressor</strong><span>Smoother dialogue & peaks</span></div><button class="switch" id="compressorSwitch" role="switch" aria-checked="false" aria-label="Dynamic compressor"><i></i></button></div>
+        <div class="tool-footnote"><span>◈</span> Peak limiter is always active to help prevent clipping.</div>
+      </section>
+
+      <footer class="footer"><span>Settings are saved for this website</span><button id="resetAll">Reset all settings</button></footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
