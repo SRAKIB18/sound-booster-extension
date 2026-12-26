@@ -1,11 +1,11 @@
-const defaults = { enabled: false, volume: 100, muted: false, bass: 0, treble: 0, eq: [0, 0, 0, 0, 0], compressor: false, preset: "Custom" };
+const defaults = { enabled: false, volume: 100, muted: false, bass: 0, treble: 0, stereoWidth: 0, mono: false, eq: [0, 0, 0, 0, 0], compressor: false, preset: "Custom" };
 const profiles = {
-  Movie: { volume: 130, bass: 2, treble: 2, eq: [3, 1, 0, 2, 3], compressor: true },
-  Music: { volume: 140, bass: 3, treble: 2, eq: [4, 2, -1, 2, 3], compressor: false },
-  Voice: { volume: 120, bass: -1, treble: 3, eq: [-2, 1, 3, 3, 4], compressor: true },
-  Gaming: { volume: 140, bass: 2, treble: 4, eq: [2, 1, 0, 3, 4], compressor: false },
-  Headphone: { volume: 130, bass: 1, treble: 2, eq: [2, 1, 0, 2, 2], compressor: false },
-  Podcast: { volume: 120, bass: -2, treble: 3, eq: [-2, 0, 3, 3, 2], compressor: true }
+  Movie: { volume: 130, bass: 2, treble: 2, stereoWidth: 16, mono: false, eq: [3, 1, 0, 2, 3], compressor: true },
+  Music: { volume: 140, bass: 3, treble: 2, stereoWidth: 22, mono: false, eq: [4, 2, -1, 2, 3], compressor: false },
+  Voice: { volume: 120, bass: -1, treble: 3, stereoWidth: 0, mono: false, eq: [-2, 1, 3, 3, 4], compressor: true },
+  Gaming: { volume: 140, bass: 2, treble: 4, stereoWidth: 28, mono: false, eq: [2, 1, 0, 3, 4], compressor: false },
+  Headphone: { volume: 130, bass: 1, treble: 2, stereoWidth: 18, mono: false, eq: [2, 1, 0, 2, 2], compressor: false },
+  Podcast: { volume: 120, bass: -2, treble: 3, stereoWidth: 0, mono: true, eq: [-2, 0, 3, 3, 2], compressor: true }
 };
 let tabId;
 let host = "";
@@ -18,6 +18,7 @@ const $ = id => document.getElementById(id);
 const volume = $("volume");
 const bass = $("bass");
 const treble = $("treble");
+const stereoWidth = $("stereoWidth");
 const eqInputs = [...document.querySelectorAll("[data-band]")];
 
 async function message(payload) {
@@ -34,6 +35,7 @@ function draw() {
   volume.value = config.volume;
   bass.value = config.bass;
   treble.value = config.treble;
+  stereoWidth.value = config.stereoWidth;
   eqInputs.forEach((input, index) => {
     input.value = config.eq[index] ?? 0;
     document.querySelector(`[data-value="${index}"]`).textContent = `${config.eq[index] > 0 ? "+" : ""}${config.eq[index]}`;
@@ -42,12 +44,15 @@ function draw() {
   setRangeFill(volume, 100, 600);
   setRangeFill(bass, -12, 12);
   setRangeFill(treble, -12, 12);
+  setRangeFill(stereoWidth, 0, 100);
   $("volumeNumber").textContent = config.volume;
   $("bassValue").textContent = `${config.bass > 0 ? "+" : ""}${config.bass} dB`;
   $("trebleValue").textContent = `${config.treble > 0 ? "+" : ""}${config.treble} dB`;
   $("muteLabel").textContent = config.muted ? "Unmute" : "Mute";
   $("muteIcon").textContent = config.muted ? "◖̸" : "◖";
   $("compressorSwitch").setAttribute("aria-checked", String(config.compressor));
+  $("monoSwitch").setAttribute("aria-checked", String(config.mono));
+  $("widthValue").textContent = `${config.stereoWidth}%`;
   $("powerButton").classList.toggle("active", audioEnabled);
   $("powerLabel").textContent = audioEnabled ? "Booster enabled" : "Enable booster";
   $("statusPill").classList.toggle("on", audioEnabled);
@@ -154,6 +159,7 @@ volume.addEventListener("input", () => {
 });
 bass.addEventListener("input", () => { config.bass = Number(bass.value); config.preset = "Custom"; draw(); persist(); });
 treble.addEventListener("input", () => { config.treble = Number(treble.value); config.preset = "Custom"; draw(); persist(); });
+stereoWidth.addEventListener("input", () => { config.stereoWidth = Number(stereoWidth.value); config.preset = "Custom"; draw(); persist(); });
 eqInputs.forEach(input => input.addEventListener("input", () => {
   config.eq[Number(input.dataset.band)] = Number(input.value);
   config.preset = "Custom";
@@ -166,6 +172,7 @@ $("muteButton").addEventListener("click", () => { config.muted = !config.muted; 
 $("resetVolume").addEventListener("click", () => { config.volume = 100; config.muted = false; config.preset = "Custom"; draw(); persist(); });
 $("resetEq").addEventListener("click", () => { config.eq = [0, 0, 0, 0, 0]; config.bass = 0; config.treble = 0; config.preset = "Custom"; draw(); persist(); });
 $("compressorSwitch").addEventListener("click", () => { config.compressor = !config.compressor; config.preset = "Custom"; draw(); persist(); });
+$("monoSwitch").addEventListener("click", () => { config.mono = !config.mono; config.preset = "Custom"; draw(); persist(); });
 document.querySelectorAll(".preset-chip").forEach(button => button.addEventListener("click", () => applyPreset(button.dataset.preset)));
 $("customPreset").addEventListener("click", () => {
   if (!customPreset) return;
@@ -175,7 +182,7 @@ $("customPreset").addEventListener("click", () => {
 $("savePreset").addEventListener("click", async () => {
   const name = prompt("Name your custom preset", "My preset");
   if (!name?.trim()) return;
-  customPreset = { name: name.trim().slice(0, 18), values: { volume: config.volume, bass: config.bass, treble: config.treble, eq: [...config.eq], compressor: config.compressor } };
+  customPreset = { name: name.trim().slice(0, 18), values: { volume: config.volume, bass: config.bass, treble: config.treble, stereoWidth: config.stereoWidth, mono: config.mono, eq: [...config.eq], compressor: config.compressor } };
   await chrome.storage.local.set({ customPreset });
   $("customRow").hidden = false;
   $("customPreset").textContent = customPreset.name;

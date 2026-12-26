@@ -5,6 +5,8 @@ const DEFAULT_CONFIG = {
   muted: false,
   bass: 0,
   treble: 0,
+  stereoWidth: 0,
+  mono: false,
   eq: [0, 0, 0, 0, 0],
   compressor: false,
   preset: "Custom"
@@ -34,7 +36,7 @@ async function updateActiveTab(tabId, value) {
 
 async function sendToOffscreen(message) {
   if (!(await chrome.offscreen.hasDocument())) return;
-  await chrome.runtime.sendMessage(message);
+  return chrome.runtime.sendMessage(message);
 }
 
 async function startCapture(tabId, config, streamId) {

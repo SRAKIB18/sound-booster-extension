@@ -1,7 +1,7 @@
 const engines = new Map();
 
 function applyConfig(engine, config = {}) {
-  const cfg = { volume: 100, muted: false, bass: 0, treble: 0, eq: [0, 0, 0, 0, 0], compressor: false, ...config };
+  const cfg = { volume: 100, muted: false, bass: 0, treble: 0, stereoWidth: 0, mono: false, eq: [0, 0, 0, 0, 0], compressor: false, ...config };
   engine.bass.gain.setTargetAtTime(cfg.bass, engine.context.currentTime, 0.025);
   engine.treble.gain.setTargetAtTime(cfg.treble, engine.context.currentTime, 0.025);
   cfg.eq.forEach((value, index) => engine.bands[index].gain.setTargetAtTime(value, engine.context.currentTime, 0.025));
@@ -10,6 +10,13 @@ function applyConfig(engine, config = {}) {
   engine.limiter.knee.setTargetAtTime(cfg.compressor ? 12 : 0, engine.context.currentTime, 0.04);
   engine.limiter.ratio.setTargetAtTime(cfg.compressor ? 4 : 20, engine.context.currentTime, 0.04);
   engine.limiter.attack.setTargetAtTime(cfg.compressor ? 0.012 : 0.003, engine.context.currentTime, 0.04);
+  const width = Math.max(0, Math.min(1, cfg.stereoWidth / 100));
+  const direct = cfg.mono ? 0.5 : 1 + width * 0.5;
+  const cross = cfg.mono ? 0.5 : -width * 0.5;
+  engine.leftDirect.gain.setTargetAtTime(direct, engine.context.currentTime, 0.04);
+  engine.rightDirect.gain.setTargetAtTime(direct, engine.context.currentTime, 0.04);
+  engine.leftCross.gain.setTargetAtTime(cross, engine.context.currentTime, 0.04);
+  engine.rightCross.gain.setTargetAtTime(cross, engine.context.currentTime, 0.04);
   engine.config = cfg;
 }
 
@@ -42,6 +49,12 @@ async function startEngine(tabId, streamId, config) {
   treble.frequency.value = 8500;
   const gain = context.createGain();
   const limiter = context.createDynamicsCompressor();
+  const splitter = context.createChannelSplitter(2);
+  const merger = context.createChannelMerger(2);
+  const leftDirect = context.createGain();
+  const rightDirect = context.createGain();
+  const leftCross = context.createGain();
+  const rightCross = context.createGain();
   const analyser = context.createAnalyser();
   analyser.fftSize = 256;
   source.connect(bass);
@@ -49,10 +62,19 @@ async function startEngine(tabId, streamId, config) {
   for (const band of bands) { previous.connect(band); previous = band; }
   previous.connect(treble);
   treble.connect(gain);
-  gain.connect(limiter);
+  gain.connect(splitter);
+  splitter.connect(leftDirect, 0);
+  splitter.connect(leftCross, 0);
+  splitter.connect(rightCross, 1);
+  splitter.connect(rightDirect, 1);
+  leftDirect.connect(merger, 0, 0);
+  rightCross.connect(merger, 0, 0);
+  leftCross.connect(merger, 0, 1);
+  rightDirect.connect(merger, 0, 1);
+  merger.connect(limiter);
   limiter.connect(analyser);
   analyser.connect(context.destination);
-  const engine = { tabId, stream, context, bass, bands, treble, gain, limiter, analyser, config };
+  const engine = { tabId, stream, context, bass, bands, treble, gain, limiter, splitter, merger, leftDirect, rightDirect, leftCross, rightCross, analyser, config };
   engines.set(String(tabId), engine);
   applyConfig(engine, config);
   await context.resume();

@@ -65,6 +65,9 @@
 
       <section class="panel tools-panel">
         <div class="tool-item"><div class="tool-icon">◉</div><div class="tool-copy"><strong>Dynamic compressor</strong><span>Smoother dialogue & peaks</span></div><button class="switch" id="compressorSwitch" role="switch" aria-checked="false" aria-label="Dynamic compressor"><i></i></button></div>
+        <div class="spatial-row"><div class="spatial-title"><div class="tool-icon spatial-icon">⌁</div><div class="tool-copy"><strong>Stereo width</strong><span>Wider headphone sound</span></div></div><span id="widthValue">0%</span></div>
+        <input class="width-slider" id="stereoWidth" type="range" min="0" max="100" value="0" aria-label="Stereo width">
+        <div class="mono-row"><span>Mono output</span><button class="switch" id="monoSwitch" role="switch" aria-checked="false" aria-label="Mono output"><i></i></button></div>
         <div class="tool-footnote"><span>◈</span> Peak limiter is always active to help prevent clipping.</div>
       </section>
 
