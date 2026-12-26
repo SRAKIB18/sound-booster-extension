@@ -107,15 +107,22 @@ function applyPreset(name) {
 async function init() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId = tab?.id;
-  try {
-    const parsed = new URL(tab?.url || "");
-    host = parsed.hostname;
-    $("siteName").textContent = host;
-  } catch {
-    host = "unsupported-page";
-    $("siteName").textContent = "This page cannot be boosted";
+  if (!tabId) {
+    host = "unavailable-tab";
+    $("siteName").textContent = "No active tab found";
     $("powerButton").disabled = true;
     $("powerButton").style.opacity = ".5";
+  } else if (tab?.url) {
+    try {
+      host = new URL(tab.url).hostname || `tab-${tabId}`;
+      $("siteName").textContent = new URL(tab.url).hostname || "Current tab";
+    } catch {
+      host = `tab-${tabId}`;
+      $("siteName").textContent = "Current tab";
+    }
+  } else {
+    host = `tab-${tabId}`;
+    $("siteName").textContent = "Current tab";
   }
   const saved = await chrome.storage.local.get(["siteSettings", "theme", "customPreset"]);
   config = { ...defaults, ...(saved.siteSettings?.[host] || {}) };
@@ -132,6 +139,9 @@ async function init() {
   config.enabled = audioEnabled;
   draw();
   updateMeter(state?.level || 0);
+  $("app").removeAttribute("inert");
+  $("app").setAttribute("aria-busy", "false");
+  document.body.classList.remove("loading");
   setInterval(async () => {
     if (!tabId) return;
     const current = await message({ type: "GET_AUDIO_STATE", tabId }).catch(() => null);
@@ -204,4 +214,9 @@ $("resetAll").addEventListener("click", async () => {
   toast("All settings reset");
 });
 
-init().catch(error => toast(error.message || "Could not load tab settings"));
+init().catch(error => {
+  $("app").removeAttribute("inert");
+  $("app").setAttribute("aria-busy", "false");
+  document.body.classList.remove("loading");
+  toast(error.message || "Could not load tab settings");
+});

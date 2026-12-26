@@ -40,15 +40,16 @@ async function sendToOffscreen(message) {
 }
 
 async function startCapture(tabId, config, streamId) {
+  // Request the stream ID before awaiting storage. tabCapture must be invoked
+  // directly in the extension user-action flow.
+  streamId ||= await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
   const current = await readActiveTabs();
   if (current[String(tabId)]) {
     await sendToOffscreen({ type: "AUDIO_CONFIG", tabId, config });
     await updateActiveTab(tabId, { enabled: true });
     return { ok: true, alreadyActive: true };
   }
-  // Create the stream ID in the service worker: Chrome 116+ permits the
-  // offscreen document to consume a worker-created ID across render frames.
-  streamId ||= await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
+  // Chrome 116+ lets the offscreen document consume a worker-created ID.
   await ensureOffscreenDocument();
   await updateActiveTab(tabId, { enabled: true });
   const result = await sendToOffscreen({ type: "AUDIO_START", tabId, streamId, config });
