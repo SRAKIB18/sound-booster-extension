@@ -79,8 +79,7 @@ async function setEnabled(enabled) {
   config.enabled = enabled;
   if (enabled) {
     try {
-      const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
-      const result = await message({ type: "START_CAPTURE", tabId, streamId, config: { ...config } });
+      const result = await message({ type: "START_CAPTURE", tabId, config: { ...config } });
       if (!result?.ok) throw new Error(result?.error || "Could not capture this tab");
     } catch (error) {
       config.enabled = false;
